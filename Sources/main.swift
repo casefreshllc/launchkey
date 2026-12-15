@@ -377,14 +377,16 @@ struct SettingsView: View {
             .frame(minHeight: 240)
 
             HStack(spacing: 6) {
-                Button(action: onAdd) { Image(systemName: "plus").frame(width: 14) }
+                // Fixed width AND height: the "minus" symbol is much shorter
+                // than "plus", so without a height the − button shrinks.
+                Button(action: onAdd) { Image(systemName: "plus").frame(width: 16, height: 16) }
                     .help("Add apps")
                 Button {
                     if let id = selection {
                         store.bindings.removeAll { $0.id == id }
                         selection = nil
                     }
-                } label: { Image(systemName: "minus").frame(width: 14) }
+                } label: { Image(systemName: "minus").frame(width: 16, height: 16) }
                     .disabled(selection == nil)
                     .help("Remove the selected app")
                 Spacer()
