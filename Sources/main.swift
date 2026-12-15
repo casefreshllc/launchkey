@@ -212,11 +212,19 @@ enum Launcher {
             return
         }
 
-        // Toggle: if the app is already in front, hide it.
+        // Toggle: if the app is already in front, put it away. If Vorssaint's
+        // Auto Quit would quit this app on close, quit it; otherwise hide it.
         if Store.shared.toggleHides, let front = NSWorkspace.shared.frontmostApplication {
             let sameID = b.bundleID != nil && front.bundleIdentifier == b.bundleID
             let samePath = front.bundleURL?.standardizedFileURL == url.standardizedFileURL
-            if sameID || samePath { front.hide(); return }
+            if sameID || samePath {
+                if VorssaintAutoQuit.wouldQuit(front, settings: VorssaintAutoQuit.currentSettings()) {
+                    front.terminate()
+                } else {
+                    front.hide()
+                }
+                return
+            }
         }
 
         // macOS 14+ "cooperative activation": a background app must hand focus
@@ -348,6 +356,17 @@ struct SettingsView: View {
     var onRecord: (UUID) -> Void
     var onAdd: () -> Void
 
+    @State private var vorssaintStatus = ""
+
+    private static func makeVorssaintStatus() -> String {
+        guard let s = VorssaintAutoQuit.currentSettings() else {
+            return "The app is hidden. If Vorssaint is running with Auto Quit on, apps quit instead, following Vorssaint's exceptions."
+        }
+        return s.enabled
+            ? "Vorssaint Auto Quit is on: apps quit, except those on Vorssaint's exception list, which are hidden."
+            : "Vorssaint Auto Quit is off, so the app is hidden. Turn it on in Vorssaint to quit apps instead."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Apps and their shortcuts")
@@ -397,7 +416,12 @@ struct SettingsView: View {
 
             Divider()
 
-            Toggle("Pressing a shortcut again hides that app", isOn: $store.toggleHides)
+            Toggle("Pressing a shortcut again puts that app away", isOn: $store.toggleHides)
+            Text(vorssaintStatus)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 20)
             Toggle("Open LaunchKey at login", isOn: Binding(
                 get: { loginOn },
                 set: { on in
@@ -413,6 +437,10 @@ struct SettingsView: View {
         }
         .padding(18)
         .frame(width: 480)
+        .onAppear { vorssaintStatus = Self.makeVorssaintStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            vorssaintStatus = Self.makeVorssaintStatus()
+        }
     }
 }
 

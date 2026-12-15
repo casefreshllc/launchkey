@@ -9,8 +9,8 @@ rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "Compiling…"
-swiftc -O -target arm64-apple-macos13.0  -o build/LaunchKey-arm64  Sources/main.swift
-swiftc -O -target x86_64-apple-macos13.0 -o build/LaunchKey-x86_64 Sources/main.swift
+swiftc -O -target arm64-apple-macos13.0  -o build/LaunchKey-arm64  Sources/*.swift
+swiftc -O -target x86_64-apple-macos13.0 -o build/LaunchKey-x86_64 Sources/*.swift
 lipo -create build/LaunchKey-arm64 build/LaunchKey-x86_64 -output "$APP/Contents/MacOS/LaunchKey"
 rm build/LaunchKey-arm64 build/LaunchKey-x86_64
 

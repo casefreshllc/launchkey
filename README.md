@@ -11,7 +11,8 @@ Keyboard shortcuts made in the Shortcuts app go through a background service tha
 ## Features
 
 - Give any app its own shortcut. The shortcut opens the app, or brings it to the front if it's already open.
-- Press the same shortcut again to hide that app (you can turn this off).
+- Press the same shortcut again to put that app away (you can turn this off). Normally the app is hidden.
+- Works with [Vorssaint](https://github.com/vorssaintapp/vorssaint-utils)'s **Auto Quit**: when Auto Quit is on, pressing the shortcut again quits the app instead of hiding it. Apps on Vorssaint's exception list are still only hidden.
 - Open any of your apps from the menu bar icon too. The menu lists each app with its shortcut.
 - If you pick a shortcut that another app or macOS already uses, LaunchKey tells you right away.
 - Open at Login, no Dock icon, and it uses almost no memory.
